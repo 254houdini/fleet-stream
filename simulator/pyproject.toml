@@ -1,0 +1,6 @@
+[project]
+name = "fleet-stream-simulator"
+version = "0.1.0"
+description = "Simulates GPS pings from vehicles around Nairobi and posts them to the ingest API"
+requires-python = ">=3.12"
+dependencies = []

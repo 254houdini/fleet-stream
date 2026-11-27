@@ -1,0 +1,15 @@
+# Normalise text files to LF in the repo and in the working tree.
+# Code runs in Linux containers; CRLF breaks shell scripts and entrypoints ("/bin/sh^M: not found").
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary

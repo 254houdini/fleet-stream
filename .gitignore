@@ -1,0 +1,33 @@
+# Secrets / local config: commit .env.example, never .env
+.env
+*.env.local
+
+# Go build output
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local data and load-test output
+/data/
+/tmp/
+*.log
