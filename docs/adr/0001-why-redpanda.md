@@ -1,6 +1,6 @@
 # ADR-0001: Use Redpanda as the event log
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-11-30, after the load test and failure drills)
 - **Date:** 2026-11-27
 
 ## Context
@@ -66,7 +66,8 @@ Use **Redpanda** (single node, Community Edition) as the event log, accessed **o
 
 ## Validation
 
-- Step 3: a manual produce/consume smoke test shows messages with the same key land in the same partition.
-- Step 8: kill the consumer mid-run and verify that every `event_id` sent appears in TimescaleDB exactly once.
+- A produce/consume smoke test shows messages with the same key land in the same partition.
+- Crash test: kill the consumer mid-run and verify that every `event_id` sent appears in TimescaleDB exactly once.
 - Record Redpanda's memory use (`docker stats`) at 10,000 events/sec. If it can't sustain that within its
   memory cap on this machine, revisit this ADR.
+- **Result:** at 10,000 pings/s for 10 minutes, Redpanda used 596 MiB of its 1 GiB limit and 13% of one core; the revisit condition wasn't met. 0 missing pings after every crash test and drill, including a Redpanda restart. [Load test](../results.md#load-test-ramp-to-10000-pingss), [crash tests](../results.md#zero-loss-under-consumer-crashes).

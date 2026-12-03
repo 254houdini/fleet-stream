@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "event_id": "01a22170-2fcb-7abc-8123-456789abcdef",
+  "vehicle_id": "veh-0042",
+  "recorded_at": "2026-11-28T09:15:30.123456Z",
+  "lat": -1.286389,
+  "lon": 36.817223,
+  "speed_kph": 42.5,
+  "heading": 87
+}

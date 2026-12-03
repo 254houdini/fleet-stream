@@ -1,0 +1,60 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "cbd", "name": "Central Business District" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [36.8150, -1.2790], [36.8270, -1.2775], [36.8320, -1.2830], [36.8300, -1.2905],
+          [36.8190, -1.2925], [36.8135, -1.2860], [36.8150, -1.2790]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "westlands", "name": "Westlands" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [36.7960, -1.2580], [36.8130, -1.2560], [36.8170, -1.2680], [36.8090, -1.2750],
+          [36.7980, -1.2720], [36.7960, -1.2580]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "industrial-area", "name": "Industrial Area" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [36.8350, -1.2990], [36.8800, -1.3000], [36.8820, -1.3180], [36.8400, -1.3200],
+          [36.8350, -1.2990]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "jkia", "name": "Jomo Kenyatta International Airport" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [36.8950, -1.3100], [36.9300, -1.3050], [36.9580, -1.3200], [36.9500, -1.3450],
+          [36.9100, -1.3420], [36.9150, -1.3250], [36.8970, -1.3260], [36.8950, -1.3100]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "depot", "name": "Fleet depot (Mombasa Road)" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [36.8600, -1.3250], [36.8750, -1.3250], [36.8750, -1.3350], [36.8600, -1.3350],
+          [36.8600, -1.3250]
+        ]]
+      }
+    }
+  ]
+}

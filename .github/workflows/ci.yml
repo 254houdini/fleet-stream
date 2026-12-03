@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, preprod, develop]
+  push:
+    branches: [main, preprod, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Format
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "Run gofmt -w on:"; echo "$unformatted"; exit 1; fi
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test -race ./...
+      - name: Build
+        run: go build ./cmd/...
+
+  python:
+    name: Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Test
+        working-directory: simulator
+        run: python -m unittest -v
+
+  e2e:
+    name: End to end
+    needs: [go, python]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait
+      - name: Crash, verify, integration tests
+        run: bash scripts/e2e.sh 60
+        env:
+          PYTHON: python
+      - name: Logs
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --tail 100
+          tail -n 100 tmp/e2e/*.log || true

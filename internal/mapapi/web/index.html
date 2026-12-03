@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fleet-stream: live map</title>
+  <!-- Leaflet 1.9.4, pinned by the SRI hashes Leaflet publishes: the browser refuses any other file. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map" aria-label="Live map of vehicles in Nairobi"></div>
+
+  <div id="banner" hidden>Disconnected. Reconnecting…</div>
+
+  <aside id="panel">
+    <h1>fleet-stream</h1>
+    <dl id="status">
+      <dt>Feed</dt><dd id="st-conn">connecting</dd>
+      <dt>Vehicles</dt><dd id="st-vehicles">0</dd>
+      <dt>Frames/s</dt><dd id="st-fps">0</dd>
+      <dt>Freshness p95</dt><dd id="st-fresh">–</dd>
+    </dl>
+    <h2>Geofence alerts</h2>
+    <ol id="alerts"></ol>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

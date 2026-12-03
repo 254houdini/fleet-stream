@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: redpanda
+    metrics_path: /public_metrics
+    static_configs:
+      - targets: ["redpanda:9644"]
+
+  # The Go services run on the host (go run / bin/*.exe) and bind 127.0.0.1. Docker Desktop forwards
+  # host.docker.internal to the host's loopback, so Prometheus can reach them.
+  - job_name: ingest
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
+
+  # One target per consumer instance. 9102 and 9103 are only up during multi-consumer runs
+  # (CONSUMER_METRICS_ADDR=127.0.0.1:9102 ...); "down" there is expected otherwise.
+  - job_name: consumer
+    static_configs:
+      - targets: ["host.docker.internal:9101", "host.docker.internal:9102", "host.docker.internal:9103"]
+
+  - job_name: mapapi
+    static_configs:
+      - targets: ["host.docker.internal:8090"]

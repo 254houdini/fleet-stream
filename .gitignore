@@ -31,3 +31,9 @@ Thumbs.db
 /data/
 /tmp/
 *.log
+
+# Owner-only material, not part of the project
+/.owner/
+/docs/build-guide/
+/.claude/
+CLAUDE.md
