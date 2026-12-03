@@ -5,6 +5,7 @@ on:
     branches: [main, preprod, develop]
   push:
     branches: [main, preprod, develop]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,6 +15,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  branch-policy:
+    name: Branch policy
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch may merge into the target
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          # main <- preprod or hotfix/*; preprod <- develop, or main after a hotfix; develop <- anything.
+          case "$BASE:$HEAD" in
+            develop:* | main:hotfix/*) exit 0 ;;
+            main:preprod | preprod:develop | preprod:main) [ "$SAME_REPO" = true ] && exit 0 ;;
+          esac
+          echo "::error::$HEAD can't merge into $BASE. Flow: branch -> develop -> preprod -> main; only hotfix/* may go straight to main."
+          exit 1
+
   go:
     name: Go
     runs-on: ubuntu-latest

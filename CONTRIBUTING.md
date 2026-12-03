@@ -2,14 +2,16 @@
 
 ## Branches
 
-| Branch | Purpose |
-|---|---|
-| `develop` | Integration branch. Open pull requests here. |
-| `preprod` | Release candidate, promoted from `develop` by pull request. |
-| `main` | Released code, promoted from `preprod` by pull request. |
+| Branch | Purpose | Accepts pull requests from |
+|---|---|---|
+| `develop` | Integration branch. Open pull requests here. | any branch |
+| `preprod` | Release candidate. | `develop`, or `main` to bring a hotfix back |
+| `main` | Released code. | `preprod`, or `hotfix/*` for urgent fixes |
 
-Nobody pushes to these branches directly. A pull request merges only when CI passes (Go, Python, End to
-end) and the code owner has approved it. Reviews are requested from the code owner automatically.
+Nobody pushes to these branches directly. A pull request merges only when CI passes (Branch policy, Go,
+Python, End to end) and the code owner has approved it. Reviews are requested from the code owner
+automatically. After a `hotfix/*` merges into `main`, bring it back with pull requests from `main` into
+`preprod` and `develop`.
 
 ## Making a change
 
