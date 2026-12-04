@@ -196,8 +196,9 @@ below are the longer experiments behind [docs/results.md](docs/results.md); they
 ## Contributing
 
 Changes go through pull requests into `develop`, then `develop` into `preprod`, then `preprod` into `main`;
-only `hotfix/*` branches may go straight to `main`. Every pull request needs passing CI and a review from
-the code owner. See [CONTRIBUTING.md](CONTRIBUTING.md).
+only `hotfix/*` branches may go straight to `main`, and only the code owner opens pull requests into
+`preprod` and `main`. Every pull request needs passing CI and a review from the code owner. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
