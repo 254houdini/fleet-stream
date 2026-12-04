@@ -35,12 +35,13 @@ jobs:
           echo "::error::$HEAD can't merge into $BASE. Flow: branch -> develop -> preprod -> main; only hotfix/* may go straight to main, and only the code owner opens pull requests into preprod and main."
           exit 1
 
+  # Third-party actions are pinned to a commit, so a moved tag can't change what runs; Dependabot bumps them.
   go:
     name: Go
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: Format
@@ -50,21 +51,65 @@ jobs:
       - name: Vet
         run: go vet ./...
       - name: Test
-        run: go test -race ./...
+        # Coverage counts internal/ only: cmd/*/main.go is wiring, exercised by the end-to-end test.
+        run: |
+          mkdir -p tmp/coverage
+          go test -race -coverpkg=./internal/... -coverprofile=tmp/coverage/go.out ./...
       - name: Build
         run: go build ./cmd/...
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: coverage-go
+          path: tmp/coverage/go.out
 
   python:
     name: Python
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
       - name: Test
         working-directory: simulator
-        run: python -m unittest -v
+        run: |
+          pip install coverage==7.18.0
+          mkdir -p ../tmp/coverage
+          python -m coverage run --source=fleet_sim -m unittest -v
+          python -m coverage json -o ../tmp/coverage/py.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: coverage-python
+          path: tmp/coverage/py.json
+
+  coverage:
+    name: Coverage
+    if: github.event_name == 'pull_request'
+    needs: [go, python]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the pull request's merge commit and the target branch under it
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: tmp/coverage
+          merge-multiple: true
+      - name: New code is at least 80% covered
+        run: |
+          python3 -m unittest discover -s scripts
+          python3 scripts/new_code_coverage.py --go tmp/coverage/go.out --py tmp/coverage/py.json --py-root simulator
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      # Fails when the pull request adds a dependency with a known vulnerability.
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
 
   e2e:
     name: End to end
@@ -72,11 +117,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
       - name: Start the stack
