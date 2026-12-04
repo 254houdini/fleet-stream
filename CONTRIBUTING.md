@@ -16,10 +16,11 @@ pull requests from `main` into `preprod` and `develop`.
 
 ## Test coverage
 
-The lines a pull request adds must be at least 80% covered by tests, counting `internal/` and the
-simulator (`cmd/*/main.go` is wiring, left to the end-to-end test). The Coverage check's summary lists
-each changed file: ☀️ 90% or more, 👍 80–89%, 👎 below 80%. To check before pushing, run the commands
-at the top of [scripts/new_code_coverage.py](scripts/new_code_coverage.py).
+The lines a pull request adds must be at least 80% covered by tests. That counts `internal/`, as run by
+the unit, integration and end-to-end tests, and the simulator; `cmd/*/main.go` is only wiring and isn't
+counted. The Coverage check's summary lists each changed file: ☀️ 90% or more, 👍 80–89%, 👎 below 80%.
+To check unit-test coverage before pushing, run the commands at the top of
+[scripts/new_code_coverage.py](scripts/new_code_coverage.py).
 
 ## Making a change
 
