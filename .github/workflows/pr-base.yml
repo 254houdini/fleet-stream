@@ -1,0 +1,25 @@
+name: Pull request base
+
+# Only the code owner (the repository owner) opens pull requests into preprod and main; anyone else's are
+# closed with a pointer to develop. pull_request_target runs the default branch's copy of this file, so a
+# pull request can't change it, and nothing from the pull request is checked out or run.
+on:
+  pull_request_target:
+    types: [opened, reopened, edited]
+    branches: [main, preprod]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close:
+    name: Close unless opened by the code owner
+    if: github.event.pull_request.user.login != github.repository_owner && github.event.pull_request.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr close "$PR" --repo "$REPO" --comment "$MESSAGE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          MESSAGE: "Pull requests go to `develop`. Only the code owner opens them into `preprod` and `main`; see CONTRIBUTING.md."

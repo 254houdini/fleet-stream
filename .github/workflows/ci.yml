@@ -24,14 +24,15 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
           HEAD: ${{ github.head_ref }}
-          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          BY_OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
         run: |
-          # main <- preprod or hotfix/*; preprod <- develop, or main after a hotfix; develop <- anything.
+          # develop <- anyone. Only the code owner (the repository owner) opens the rest:
+          # main <- preprod or hotfix/*; preprod <- develop, or main after a hotfix.
           case "$BASE:$HEAD" in
-            develop:* | main:hotfix/*) exit 0 ;;
-            main:preprod | preprod:develop | preprod:main) [ "$SAME_REPO" = true ] && exit 0 ;;
+            develop:*) exit 0 ;;
+            main:preprod | main:hotfix/* | preprod:develop | preprod:main) [ "$BY_OWNER" = true ] && exit 0 ;;
           esac
-          echo "::error::$HEAD can't merge into $BASE. Flow: branch -> develop -> preprod -> main; only hotfix/* may go straight to main."
+          echo "::error::$HEAD can't merge into $BASE. Flow: branch -> develop -> preprod -> main; only hotfix/* may go straight to main, and only the code owner opens pull requests into preprod and main."
           exit 1
 
   go:
