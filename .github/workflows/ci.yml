@@ -136,7 +136,8 @@ jobs:
           GOCOVERDIR: ${{ github.workspace }}/tmp/coverage/e2e
       - name: End-to-end coverage
         if: github.event_name == 'pull_request'
-        run: go tool covdata textfmt -i=tmp/coverage/e2e -o tmp/coverage/e2e.out
+        # internal/ only: cmd/*/main.go is wiring and isn't counted.
+        run: go tool covdata textfmt -i=tmp/coverage/e2e -pkg=github.com/Jason-Omondi/fleet-stream/internal/... -o tmp/coverage/e2e.out
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'pull_request'
         with:

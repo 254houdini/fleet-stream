@@ -2,7 +2,7 @@
 # End-to-end check against the running stack: build and start the services, send traffic, hard-kill
 # the consumer mid-run, then verify every acknowledged ping is stored exactly once and run the
 # integration tests. Used by CI. With GOCOVERDIR set (an absolute path), the services and the
-# integration tests record coverage of internal/ there (go tool covdata reads it).
+# integration tests record coverage there (go tool covdata reads it; CI reports internal/ only).
 # Usage: docker compose up -d --wait && scripts/e2e.sh [seconds]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,8 +15,9 @@ cover=${GOCOVERDIR:+-cover -coverpkg=./internal/...}
 rm -rf "$out"; mkdir -p "$out" bin ${GOCOVERDIR:+"$GOCOVERDIR"}
 set -a; . ./.env; set +a
 
-# $cover is unquoted on purpose: empty, or two flags.
-for svc in ingest consumer mapapi; do go build $cover -o "bin/$svc$ext" "./cmd/$svc"; done
+# $cover is unquoted on purpose: empty, or two flags. Each service's own main package is instrumented
+# too: without it Go installs no coverage hook and the service records nothing.
+for svc in ingest consumer mapapi; do go build ${cover:+$cover,./cmd/$svc} -o "bin/$svc$ext" "./cmd/$svc"; done
 
 pids=()
 start() { "./bin/$1$ext" >>"$out/$1.log" 2>&1 & pids+=($!); }
