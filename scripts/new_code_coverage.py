@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Coverage of the code a pull request adds: fails below 80% and lists each file.
 
-Reads a Go cover profile and/or a coverage.py JSON report, plus the lines added since --base (git diff).
+Reads Go cover profiles and/or a coverage.py JSON report, plus the lines added since --base (git diff).
 Only lines the coverage tools count as code are measured, and tests aren't in the reports. In GitHub
 Actions the table also goes to the job summary. To check a branch before pushing:
 
@@ -93,7 +93,8 @@ def report(files, added):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--go', type=Path, help='Go cover profile (go test -coverprofile)')
+    ap.add_argument('--go', type=Path, action='append', default=[],
+                    help='Go cover profile; repeat it to combine runs (unit tests, end-to-end)')
     ap.add_argument('--py', type=Path, help='coverage.py JSON report (coverage json)')
     ap.add_argument('--py-root', default='.', help='directory coverage.py ran in')
     ap.add_argument('--base', default='HEAD^1',
@@ -103,7 +104,7 @@ def main():
     files = {}
     if args.go:
         module = re.search(r'^module\s+(\S+)', Path('go.mod').read_text(), re.M)[1]
-        files |= go_lines(args.go.read_text(), module)
+        files |= go_lines('\n'.join(p.read_text() for p in args.go), module)
     if args.py:
         files |= py_lines(json.loads(args.py.read_text()), args.py_root)
     diff = subprocess.run(['git', '-c', 'core.quotePath=false', 'diff', '-U0', '--no-color', args.base, 'HEAD'],
