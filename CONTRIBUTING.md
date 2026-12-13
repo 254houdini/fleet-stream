@@ -4,15 +4,16 @@
 
 | Branch | Purpose | Accepts pull requests from |
 |---|---|---|
-| `develop` | Integration branch. Open pull requests here. | anyone, from any branch |
+| `develop` | Integration branch. Open pull requests here. | anyone: contributors from a branch here, everyone else from a fork |
 | `preprod` | Release candidate. | the code owner only: `develop`, or `main` to bring a hotfix back |
 | `main` | Released code. | the code owner only: `preprod`, or `hotfix/*` for urgent fixes |
 
-Pull requests into `preprod` or `main` from anyone else are closed automatically. Nobody pushes to any
-branch of this repository directly. A pull request merges only when CI passes (Branch policy, Go,
-Python, End to end, Coverage, Dependency review, CodeQL and CodeRabbit), every review thread is resolved,
-and the code owner has approved it. Reviews are requested from the code owner automatically. After a
-`hotfix/*` merges into `main`, bring it back with pull requests from `main` into `preprod` and `develop`.
+Pull requests into `preprod` or `main` from anyone else are closed automatically. Nobody pushes to `develop`,
+`preprod` or `main` directly: contributors push their own branches to this repository, and everyone else
+works from a fork. A pull request merges only when CI passes (Branch policy, Go, Python, End to end,
+Coverage, Dependency review, CodeQL and CodeRabbit), every review thread is resolved, and the code owner has
+approved it. Reviews are requested from the code owner automatically. After a `hotfix/*` merges into
+`main`, bring it back with pull requests from `main` into `preprod` and `develop`.
 
 ## Reviews
 
