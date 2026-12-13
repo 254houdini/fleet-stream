@@ -25,7 +25,13 @@ jobs:
           BASE: ${{ github.base_ref }}
           HEAD: ${{ github.head_ref }}
           BY_OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
+          TITLE: ${{ github.event.pull_request.title }}
         run: |
+          # CodeRabbit skips titles containing "chore: promote" (.coderabbit.yaml), so only promotions may use one.
+          if [[ "${TITLE,,}" == *"chore: promote"* ]] && ! [[ "$BY_OWNER" == true && "$BASE:$HEAD" =~ ^(preprod:develop|main:preprod)$ ]]; then
+            echo "::error::Only the code owner's promotions (develop -> preprod, preprod -> main) may have \"chore: promote\" in the title, because CodeRabbit doesn't review them."
+            exit 1
+          fi
           # develop <- anyone. Only the code owner (the repository owner) opens the rest:
           # main <- preprod or hotfix/*; preprod <- develop, or main after a hotfix.
           case "$BASE:$HEAD" in

@@ -21,7 +21,7 @@ reviews:
     drafts: false
     # main, the default branch, is always reviewed; contributions arrive in develop.
     base_branches: ["^develop$"]
-    # Promotions carry code that was already reviewed in develop.
+    # Promotions carry code that was already reviewed in develop. Branch policy rejects this title on anything else.
     ignore_title_keywords: ["chore: promote"]
 
   path_filters:
