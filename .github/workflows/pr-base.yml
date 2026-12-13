@@ -1,25 +1,34 @@
 name: Pull request base
 
 # Only the code owner (the repository owner) opens pull requests into preprod and main; anyone else's are
-# closed with a pointer to develop. pull_request_target runs the default branch's copy of this file, so a
-# pull request can't change it, and nothing from the pull request is checked out or run.
+# closed with a pointer to develop. A sweep on a schedule does this because GitHub blocks pull_request_target
+# here. Schedules run the default branch's copy of this file, and nothing from a pull request is checked out
+# or run.
 on:
-  pull_request_target:
-    types: [opened, reopened, edited]
-    branches: [main, preprod]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
 
 permissions:
   pull-requests: write
 
+concurrency:
+  group: pr-base
+
 jobs:
   close:
-    name: Close unless opened by the code owner
-    if: github.event.pull_request.user.login != github.repository_owner && github.event.pull_request.state == 'open'
+    name: Close pull requests into preprod and main not opened by the code owner
     runs-on: ubuntu-latest
     steps:
-      - run: gh pr close "$PR" --repo "$REPO" --comment "$MESSAGE"
+      - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
           MESSAGE: "Pull requests go to `develop`. Only the code owner opens them into `preprod` and `main`; see CONTRIBUTING.md."
+        run: |
+          for base in preprod main; do
+            gh pr list --repo "$REPO" --base "$base" --state open --limit 100 --json number,author \
+              --jq '.[] | select(.author.login != env.OWNER) | .number' |
+              while read -r pr; do gh pr close "$pr" --repo "$REPO" --comment "$MESSAGE"; done
+          done
