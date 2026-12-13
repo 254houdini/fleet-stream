@@ -12,8 +12,8 @@ Pull requests into `preprod` or `main` from anyone else are closed automatically
 `preprod` or `main` directly: contributors push their own branches to this repository, and everyone else
 works from a fork. A pull request merges only when CI passes (Branch policy, Go, Python, End to end,
 Coverage, Dependency review, CodeQL and CodeRabbit), every review thread is resolved, and the code owner has
-approved it. Reviews are requested from the code owner automatically. After a `hotfix/*` merges into
-`main`, bring it back with pull requests from `main` into `preprod` and `develop`.
+approved it; only the code owner merges. Reviews are requested from the code owner automatically. After a
+`hotfix/*` merges into `main`, bring it back with pull requests from `main` into `preprod` and `develop`.
 
 ## Reviews
 
