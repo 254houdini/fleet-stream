@@ -14,3 +14,7 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+    # init and analyze only work on the same version, so they're bumped in one pull request.
+    groups:
+      codeql-action:
+        patterns: ["github/codeql-action*"]
