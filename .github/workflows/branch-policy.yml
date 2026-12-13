@@ -1,0 +1,37 @@
+name: Branch policy
+
+# Separate from CI so it reruns when a pull request is retitled or retargeted (edited): an approved pull request
+# into develop mustn't be retargeted to main and merged. CI's jobs can't rerun on edits; a skip counts as a pass.
+on:
+  pull_request:
+    branches: [main, preprod, develop]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-policy:
+    name: Branch policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch may merge into the target
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          BY_OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # CodeRabbit skips titles containing "chore: promote" (.coderabbit.yaml), so only promotions may use one.
+          if [[ "${TITLE,,}" == *"chore: promote"* ]] && ! [[ "$BY_OWNER" == true && "$BASE:$HEAD" =~ ^(preprod:develop|main:preprod)$ ]]; then
+            echo "::error::Only the code owner's promotions (develop -> preprod, preprod -> main) may have \"chore: promote\" in the title, because CodeRabbit doesn't review them."
+            exit 1
+          fi
+          # develop <- anyone. Only the code owner (the repository owner) opens the rest:
+          # main <- preprod or hotfix/*; preprod <- develop, or main after a hotfix.
+          case "$BASE:$HEAD" in
+            develop:*) exit 0 ;;
+            main:preprod | main:hotfix/* | preprod:develop | preprod:main) [ "$BY_OWNER" = true ] && exit 0 ;;
+          esac
+          echo "::error::$HEAD can't merge into $BASE. Flow: branch -> develop -> preprod -> main; only hotfix/* may go straight to main, and only the code owner opens pull requests into preprod and main."
+          exit 1

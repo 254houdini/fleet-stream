@@ -67,7 +67,7 @@ bug: a burst of alerts could get a healthy browser dropped as a slow client
 
 ## Running it
 
-Requires Docker Desktop (Compose v2), Go 1.25, and Python 3.14 (the simulator uses `uuid.uuid7()`).
+Requires Docker Desktop (Compose v2), Go 1.27, and Python 3.14 (the simulator uses `uuid.uuid7()`).
 Run everything from the repository root unless noted.
 
 ```sh

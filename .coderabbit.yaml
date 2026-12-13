@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings: https://docs.coderabbit.ai/reference/configuration
+# Pull requests from forks are reviewed with this file as it is on their base branch, so they can't change it.
+language: en-GB
+tone_instructions: Be brief and specific. Say why a change matters, not only what to change.
+
+reviews:
+  # Every review thread must be resolved before merging, so nitpicks would cost more than they're worth.
+  profile: chill
+  # The code owner approves; CodeRabbit only comments.
+  auto_approvals:
+    enabled: false
+  # Leave the author's description (the pull request template) as written.
+  high_level_summary_in_walkthrough: true
+  suggested_reviewers: false # CODEOWNERS already requests the code owner
+  in_progress_fortune: false
+  poem: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    # main, the default branch, is always reviewed; contributions arrive in develop.
+    base_branches: ["^develop$"]
+    # Promotions carry code that was already reviewed in develop. Branch policy rejects this title on anything else.
+    ignore_title_keywords: ["chore: promote"]
+
+  path_filters:
+    - "!go.sum"
+
+  merge_risk_instructions: |
+    Higher risk: the ping v1 decoder, ingest status codes and bodies, consumer offset commits and retries,
+    database migrations, Redpanda topics or keys, and CI workflows. Lower risk: docs, tests and scripts.
+
+  path_instructions:
+    - path: "internal/ping/**"
+      instructions: |
+        Ping v1 is a published contract shared with the simulator, fleet-tracker and the planned mobile app
+        (ADR-0002). The decoder must stay strict: unknown, duplicate and wrong-case keys are rejected, event_id
+        is a canonical UUIDv7, recorded_at carries an offset. A schema change updates internal/ping/testdata
+        and the simulator's contract test together.
+    - path: "internal/ingest/**"
+      instructions: |
+        Status codes and bodies are a contract with every client (ADR-0003): 200 {accepted}, 400 {error, pings},
+        413, 415, and 503 with Retry-After. Batches are all-or-nothing, at most 500 pings and 1 MiB. Clients
+        retry with the same event_ids, so accepting a batch twice must be harmless.
+    - path: "internal/consumer/**"
+      instructions: |
+        Each stage is idempotent (dedupe by event_id, ADR-0002) and offsets are committed only after Postgres
+        and Redis succeed. Flag anything that commits early, skips a failed batch, or makes a stage unsafe to
+        replay. Geofence state follows ADR-0004 and trips ADR-0005.
+    - path: "internal/mapapi/**"
+      instructions: |
+        The web map (web/app.js) inserts server data with textContent only; keep that and the CSP headers.
+        WebSocket frames and /api responses have more than one reader (ADR-0006): add fields, don't rename or
+        remove them.
+    - path: "cmd/**"
+      instructions: Mains only read configuration and wire dependencies. Behaviour belongs in internal/.
+    - path: "deploy/timescaledb/**"
+      instructions: |
+        These run only on an empty volume (docker-entrypoint-initdb.d). A schema change must keep
+        scripts/verify.sql passing and needs an ADR.
+    - path: "simulator/**"
+      instructions: Standard library only (dependencies = [] in pyproject.toml), Python 3.14.
+    - path: ".github/workflows/**"
+      instructions: |
+        Pin every action to a full commit SHA with a version comment, keep permissions least-privilege
+        (contents: read unless a job needs more), and never use pull_request_target or run fork code with secrets.
+    - path: "docs/adr/**"
+      instructions: |
+        Follow docs/adr/template.md and list the ADR in docs/adr/README.md. Accepted ADRs aren't rewritten;
+        a new ADR supersedes them.
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: |
+        Conventional Commits, as in CONTRIBUTING.md: a lowercase type (feat, fix, docs, refactor, test, ci or
+        chore), an optional scope, a colon, then a short summary in the imperative mood without a full stop.
+    custom_checks:
+      - name: ADR for contract changes
+        mode: warning
+        uses_linked_issues: false
+        instructions: |
+          Fail if the pull request changes any of these without adding or editing a file under docs/adr/: the
+          ping v1 fields or validation rules (internal/ping/), the ingest API's status codes, response bodies
+          or batch limits (internal/ingest/), Redpanda topic names or record keys, the consumer's geofence or
+          trip rules, the database schema (deploy/timescaledb/), or the WebSocket frame format (internal/live/,
+          internal/mapapi/). Pass otherwise, including refactors and tests that keep behaviour the same.
+
+  # These push commits or branches as CodeRabbit. Fork branches can't take them, and every change here
+  # arrives as a reviewed pull request.
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+
+  tools:
+    # Ruff covers what these find in the simulator, without the duplicate comments.
+    pylint:
+      enabled: false
+    flake8:
+      enabled: false
+
+chat:
+  art: false
+
+knowledge_base:
+  code_guidelines:
+    filePatterns: ["CONTRIBUTING.md"]
+  linked_repositories:
+    - repository: Jason-Omondi/fleet-tracker
+      instructions: |
+        A virtual tracker that posts ping v1 batches to POST /pings. Its uplink treats 400, 413 and 415 as
+        permanent and retries everything else, honouring Retry-After. Check ingest changes against it.
