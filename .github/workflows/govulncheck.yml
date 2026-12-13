@@ -1,0 +1,26 @@
+name: govulncheck
+
+# Go's vulnerability scanner reports only the vulnerabilities this code actually calls. It also runs daily,
+# because a new advisory can affect code that hasn't changed.
+on:
+  pull_request:
+    branches: [main, preprod, develop]
+  schedule:
+    - cron: "23 5 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Go's checksum database makes a module version immutable, so this pins the tool as a SHA pins an action.
+      # Dependabot doesn't see this pin, so bump it by hand.
+      - name: Scan
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...

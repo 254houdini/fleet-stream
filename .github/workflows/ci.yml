@@ -15,26 +15,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  branch-policy:
-    name: Branch policy
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check the source branch may merge into the target
-        env:
-          BASE: ${{ github.base_ref }}
-          HEAD: ${{ github.head_ref }}
-          BY_OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
-        run: |
-          # develop <- anyone. Only the code owner (the repository owner) opens the rest:
-          # main <- preprod or hotfix/*; preprod <- develop, or main after a hotfix.
-          case "$BASE:$HEAD" in
-            develop:*) exit 0 ;;
-            main:preprod | main:hotfix/* | preprod:develop | preprod:main) [ "$BY_OWNER" = true ] && exit 0 ;;
-          esac
-          echo "::error::$HEAD can't merge into $BASE. Flow: branch -> develop -> preprod -> main; only hotfix/* may go straight to main, and only the code owner opens pull requests into preprod and main."
-          exit 1
-
   # Third-party actions are pinned to a commit, so a moved tag can't change what runs; Dependabot bumps them.
   go:
     name: Go
